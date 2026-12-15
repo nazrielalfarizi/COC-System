@@ -1421,3 +1421,94 @@
     .tone-indigo { --tone: var(--tone-indigo); }
     .tone-sky { --tone: var(--tone-sky); }
 }
+
+/* --------------------------------------------------------------------------
+   Halaman login versi kartu (mengikuti gambar contoh pengguna): kartu putih
+   di tengah latar navy. Ditambahkan di akhir tanpa mengubah aturan di atas;
+   .auth-hero lama tidak dipakai lagi. Biru aksen gambar contoh hanya berlaku
+   di halaman ini, lewat token --primary yang ditimpa di dalam .auth-page.
+   -------------------------------------------------------------------------- */
+@layer components {
+    .auth-page {
+        @apply flex min-h-dvh flex-col items-center justify-center gap-5 px-4 py-10;
+        --primary: oklch(0.527 0.153 253.6);
+        --primary-hover: oklch(0.467 0.135 253.6);
+        --primary-ink: oklch(0.527 0.153 253.6);
+        background: linear-gradient(155deg, oklch(0.285 0.058 250.7), oklch(0.266 0.06 251.8) 45%, oklch(0.245 0.061 251.5));
+    }
+
+    .dark .auth-page {
+        --primary-hover: oklch(0.585 0.15 253.6);
+        --primary-ink: oklch(0.8 0.095 250);
+        background: linear-gradient(155deg, oklch(0.205 0.042 253), oklch(0.145 0.03 257));
+    }
+
+    /* kanvas di luar kartu (talang scrollbar, overscroll) ikut navy, bukan warna latar aplikasi */
+    .auth-root {
+        scrollbar-gutter: auto;
+        background-color: oklch(0.245 0.061 251.5);
+    }
+
+    .auth-root.dark {
+        background-color: oklch(0.145 0.03 257);
+    }
+
+    .auth-card {
+        @apply w-full max-w-[27.5rem] rounded-2xl bg-surface p-6 sm:p-9;
+        box-shadow: 0 28px 64px -20px oklch(0.13 0.05 255 / 0.6), 0 8px 20px -8px oklch(0.13 0.05 255 / 0.35);
+    }
+
+    .dark .auth-card {
+        box-shadow: 0 28px 64px -20px oklch(0 0 0 / 0.65), 0 0 0 1px oklch(1 0 0 / 0.07);
+    }
+
+    .auth-logo {
+        @apply grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-ink;
+    }
+
+    .auth-role {
+        @apply rounded-xl border border-line bg-primary-soft p-3.5;
+    }
+
+    /* legend dibuat float agar tampil di dalam panel, bukan di atas garis tepinya */
+    .auth-role-label {
+        @apply float-left mb-2.5 w-full text-[11px] leading-none font-semibold tracking-[0.08em] text-muted uppercase;
+    }
+
+    .auth-role .role-switch {
+        @apply clear-both gap-2 bg-transparent p-0;
+        box-shadow: none;
+    }
+
+    .auth-role .role-switch label {
+        @apply py-2.5;
+    }
+
+    .auth-role .role-switch label:has(input:checked) {
+        @apply font-semibold;
+    }
+
+    .auth-demo {
+        @apply w-full max-w-[27.5rem] text-center text-xs text-white/60;
+    }
+
+    .auth-demo summary {
+        @apply mx-auto flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md px-2 py-1 font-medium transition-colors hover:text-white;
+    }
+
+    .auth-demo summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .auth-demo-chevron {
+        @apply transition-transform;
+    }
+
+    .auth-demo[open] .auth-demo-chevron {
+        rotate: 180deg;
+    }
+
+    .auth-demo-chip {
+        @apply inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-white/8 px-2 py-1 font-mono text-xs font-medium text-white/85 ring-1 ring-white/15 transition-colors ring-inset hover:bg-white/15 hover:text-white;
+    }
+}
