@@ -1,0 +1,1423 @@
+/* ==========================================================================
+   CoC Management · design system
+   Tailwind CSS v4 (konfigurasi CSS-first) · token warna OKLCH · tema terang & gelap
+   ========================================================================== */
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* Mode gelap mengikuti kelas .dark pada <html> (diatur skrip tema di <head>). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: var(--font-geist, 'Geist'), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: var(--font-geist-mono, 'Geist Mono'), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Warna brand: biru kedirgantaraan */
+    --color-brand-50: oklch(97% 0.014 254.604);
+    --color-brand-100: oklch(93.2% 0.032 255.585);
+    --color-brand-200: oklch(88.2% 0.059 254.128);
+    --color-brand-300: oklch(80.9% 0.105 251.813);
+    --color-brand-400: oklch(70.7% 0.165 254.624);
+    --color-brand-500: oklch(62.3% 0.214 259.815);
+    --color-brand-600: oklch(54.6% 0.245 262.881);
+    --color-brand-700: oklch(48.8% 0.243 264.376);
+    --color-brand-800: oklch(42.4% 0.199 265.638);
+    --color-brand-900: oklch(37.9% 0.146 265.522);
+    --color-brand-950: oklch(28.2% 0.091 267.935);
+
+    --ease-snappy: cubic-bezier(0.2, 0.9, 0.1, 1);
+}
+
+/* Token semantik: utilitas seperti bg-surface, text-muted, border-line */
+@theme inline {
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-surface-2: var(--surface-2);
+    --color-surface-3: var(--surface-3);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+    --color-fg: var(--fg);
+    --color-fg-2: var(--fg-2);
+    --color-muted: var(--muted);
+    --color-subtle: var(--subtle);
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-soft: var(--primary-soft);
+    --color-primary-ink: var(--primary-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Token (terang / gelap)
+   Warna status (--tone-*) dipakai bersama oleh badge dan grafik; urutan dan
+   langkah warnanya sudah divalidasi aman untuk buta warna di kedua tema.
+   -------------------------------------------------------------------------- */
+@layer base {
+    :root {
+        color-scheme: light;
+        --canvas: oklch(0.974 0.005 256);
+        --surface: oklch(1 0 0);
+        --surface-2: oklch(0.984 0.003 256);
+        --surface-3: oklch(0.961 0.007 256);
+        --line: oklch(0.925 0.009 256);
+        --line-strong: oklch(0.872 0.014 256);
+        --fg: oklch(0.21 0.028 264);
+        --fg-2: oklch(0.37 0.034 260);
+        --muted: oklch(0.5 0.033 258);
+        --subtle: oklch(0.64 0.028 257);
+        --primary: var(--color-brand-600);
+        --primary-hover: var(--color-brand-700);
+        --primary-soft: var(--color-brand-50);
+        --primary-ink: var(--color-brand-700);
+
+        --tone-gray: var(--color-slate-400);
+        --tone-blue: var(--color-blue-500);
+        --tone-amber: var(--color-amber-500);
+        --tone-teal: var(--color-teal-600);
+        --tone-purple: var(--color-violet-500);
+        --tone-red: var(--color-red-500);
+        --tone-green: var(--color-emerald-600);
+
+        --shadow-card: 0 1px 2px 0 oklch(0.21 0.028 264 / 0.05);
+        --shadow-raised: 0 1px 3px 0 oklch(0.21 0.028 264 / 0.08), 0 6px 16px -4px oklch(0.21 0.028 264 / 0.08);
+        --shadow-pop: 0 18px 44px -12px oklch(0.21 0.028 264 / 0.26), 0 4px 12px -4px oklch(0.21 0.028 264 / 0.1);
+        --sidebar-w: 16rem;
+    }
+
+    :root.dark {
+        color-scheme: dark;
+        --canvas: oklch(0.155 0.013 264);
+        --surface: oklch(0.195 0.016 264);
+        --surface-2: oklch(0.215 0.017 264);
+        --surface-3: oklch(0.25 0.019 264);
+        --line: oklch(0.285 0.02 264);
+        --line-strong: oklch(0.36 0.022 264);
+        --fg: oklch(0.965 0.004 256);
+        --fg-2: oklch(0.87 0.01 256);
+        --muted: oklch(0.72 0.018 257);
+        --subtle: oklch(0.58 0.02 257);
+        --primary: var(--color-brand-600);
+        --primary-hover: var(--color-brand-500);
+        --primary-soft: oklch(0.623 0.214 259.815 / 0.14);
+        --primary-ink: var(--color-brand-300);
+
+        --tone-gray: var(--color-slate-500);
+        --tone-amber: var(--color-amber-600);
+        --tone-purple: var(--color-violet-400);
+
+        --shadow-card: 0 0 0 0 transparent;
+        --shadow-raised: 0 8px 24px -8px oklch(0 0 0 / 0.5);
+        --shadow-pop: 0 24px 48px -12px oklch(0 0 0 / 0.6), 0 0 0 1px oklch(1 0 0 / 0.04);
+    }
+
+    html {
+        scrollbar-gutter: stable;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-canvas font-sans text-sm text-fg antialiased;
+        font-optical-sizing: auto;
+        text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+        background: color-mix(in oklab, var(--primary) 24%, transparent);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+
+    h1, h2, h3 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    code, kbd, .font-mono {
+        font-feature-settings: 'zero' 1;
+    }
+
+    /* Kontrol formulir dasar: semua input teks, select, dan textarea.
+       Selektor diawali elemen agar mengalahkan reset preflight (spesifisitas sama, urutan lebih akhir). */
+    input:where(:not([type='checkbox'], [type='radio'], [type='file'], [type='hidden'], [type='range'], [type='color'], [type='submit'], [type='button'])),
+    select,
+    textarea {
+        @apply block w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg shadow-xs transition-[border-color,box-shadow] duration-150 outline-none placeholder:text-subtle;
+        min-height: 2.25rem;
+    }
+
+    input:where(:not([type='checkbox'], [type='radio'], [type='file'])):focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 18%, transparent);
+    }
+
+    input:disabled, select:disabled, textarea:disabled {
+        @apply cursor-not-allowed bg-surface-3 text-muted;
+    }
+
+    select {
+        appearance: none;
+        padding-right: 2.25rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.6rem center;
+        background-size: 1rem;
+    }
+
+    .dark select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E");
+    }
+
+    textarea {
+        field-sizing: content;
+        min-height: 4.5rem;
+        max-height: 22rem;
+        resize: vertical;
+    }
+
+    input:where([type='checkbox'], [type='radio']) {
+        @apply size-4 shrink-0 cursor-pointer;
+        accent-color: var(--primary);
+    }
+
+    input[type='file'] {
+        @apply block w-full text-sm text-muted;
+    }
+
+    input[type='file']::file-selector-button {
+        @apply me-3 cursor-pointer rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-[13px] font-medium text-fg shadow-xs;
+    }
+
+    input[type='search']::-webkit-search-cancel-button {
+        -webkit-appearance: none;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Transisi halaman (View Transitions API lintas dokumen)
+   -------------------------------------------------------------------------- */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-group(sidebar),
+::view-transition-group(topbar) {
+    animation: none;
+}
+
+::view-transition-old(main) {
+    animation: 120ms ease-in both vt-fade-out;
+}
+
+::view-transition-new(main) {
+    animation: 260ms var(--ease-snappy) both vt-slide-in;
+}
+
+@keyframes vt-fade-out {
+    to { opacity: 0; }
+}
+
+@keyframes vt-slide-in {
+    from { opacity: 0; transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+
+    *, *::before, *::after {
+        animation-duration: 1ms !important;
+        transition-duration: 1ms !important;
+    }
+}
+
+@layer components {
+    /* ----------------------------------------------------------------------
+       Kerangka aplikasi
+       ---------------------------------------------------------------------- */
+    .skip-link {
+        @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-lg;
+    }
+
+    .app-shell {
+        display: grid;
+        grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+        min-height: 100dvh;
+        transition: grid-template-columns 220ms var(--ease-snappy);
+    }
+
+    :root[data-sidebar='collapsed'] {
+        --sidebar-w: 4.5rem;
+    }
+
+    .sidebar {
+        @apply sticky top-0 flex h-dvh flex-col border-r border-line bg-surface;
+        view-transition-name: sidebar;
+        z-index: 40;
+    }
+
+    .sidebar-header {
+        @apply flex h-16 shrink-0 items-center px-4;
+    }
+
+    .brand {
+        @apply flex min-w-0 items-center gap-3 rounded-lg outline-offset-4;
+    }
+
+    .brand-mark {
+        @apply grid size-9 shrink-0 place-items-center rounded-[10px] text-white;
+        background: linear-gradient(145deg, var(--color-brand-500), var(--color-brand-700) 70%, var(--color-brand-900));
+        box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.25), 0 2px 6px -1px color-mix(in oklab, var(--color-brand-600) 45%, transparent);
+    }
+
+    .brand-text {
+        @apply flex min-w-0 flex-col leading-tight;
+    }
+
+    .brand-name {
+        @apply truncate text-[14px] font-semibold tracking-tight text-fg;
+    }
+
+    .brand-sub {
+        @apply truncate text-[11.5px] text-muted;
+    }
+
+    .sidebar-nav {
+        @apply flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-2;
+        scrollbar-width: thin;
+    }
+
+    .nav-section {
+        @apply px-3 pt-5 pb-1.5 text-[11px] font-medium tracking-wide text-subtle uppercase;
+    }
+
+    .nav-section:first-child {
+        @apply pt-2;
+    }
+
+    .nav-item {
+        @apply relative flex h-9 items-center gap-3 rounded-lg px-3 text-[13.5px] font-medium text-fg-2 transition-colors duration-150 hover:bg-surface-3 hover:text-fg;
+    }
+
+    .nav-item .icon {
+        @apply size-[18px] shrink-0 text-subtle transition-colors;
+    }
+
+    .nav-item:hover .icon {
+        @apply text-fg-2;
+    }
+
+    .nav-item[aria-current='page'] {
+        @apply bg-primary-soft text-primary-ink;
+    }
+
+    .nav-item[aria-current='page'] .icon {
+        color: var(--primary);
+    }
+
+    .dark .nav-item[aria-current='page'] .icon {
+        color: var(--color-brand-400);
+    }
+
+    .nav-label {
+        @apply truncate;
+    }
+
+    .sidebar-footer {
+        @apply shrink-0 border-t border-line p-3;
+    }
+
+    .user-button {
+        @apply flex w-full cursor-pointer items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors hover:bg-surface-3;
+    }
+
+    .user-button:has(+ .menu:popover-open) {
+        @apply bg-surface-3;
+    }
+
+    .user-meta {
+        @apply flex min-w-0 flex-1 flex-col leading-tight;
+    }
+
+    .user-name {
+        @apply truncate text-[13px] font-semibold text-fg;
+    }
+
+    .user-role {
+        @apply truncate text-[11.5px] text-muted;
+    }
+
+    .user-chevron {
+        @apply text-subtle;
+    }
+
+    /* Sidebar diciutkan (desktop) */
+    @media (min-width: 64rem) {
+        :root[data-sidebar='collapsed'] .sidebar-header {
+            @apply justify-center px-0;
+        }
+
+        :root[data-sidebar='collapsed'] :is(.brand-text, .nav-label, .user-meta, .user-chevron) {
+            @apply sr-only;
+        }
+
+        :root[data-sidebar='collapsed'] .user-button {
+            @apply justify-center;
+        }
+
+        :root[data-sidebar='collapsed'] .sidebar-footer {
+            @apply px-2;
+        }
+
+        :root[data-sidebar='collapsed'] .nav-section {
+            @apply mx-auto my-2 h-px w-6 overflow-hidden bg-line p-0 text-transparent;
+        }
+
+        :root[data-sidebar='collapsed'] .nav-item {
+            @apply justify-center px-0;
+        }
+    }
+
+    /* Sidebar sebagai drawer (layar kecil) */
+    .sidebar-backdrop {
+        @apply pointer-events-none fixed inset-0 z-30 bg-slate-950/40 opacity-0 backdrop-blur-[2px] transition-opacity duration-200 lg:hidden;
+    }
+
+    @media (max-width: 63.999rem) {
+        .app-shell {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .sidebar {
+            position: fixed;
+            inset-block: 0;
+            inset-inline-start: 0;
+            width: min(18rem, 86vw);
+            translate: -100% 0;
+            transition: translate 280ms var(--ease-snappy), box-shadow 280ms;
+        }
+
+        :root[data-sidebar-open] .sidebar {
+            translate: 0 0;
+            box-shadow: var(--shadow-pop);
+        }
+
+        :root[data-sidebar-open] .sidebar-backdrop {
+            @apply pointer-events-auto opacity-100;
+        }
+    }
+
+    .main-col {
+        @apply flex min-w-0 flex-col;
+    }
+
+    .topbar {
+        @apply sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-line px-4 sm:gap-3 sm:px-6 lg:px-8;
+        background: color-mix(in oklab, var(--canvas) 80%, transparent);
+        backdrop-filter: blur(14px) saturate(1.5);
+        view-transition-name: topbar;
+    }
+
+    .content {
+        @apply mx-auto w-full max-w-[96rem] flex-1 px-4 pt-6 pb-12 sm:px-6 lg:px-8 lg:pt-8;
+        view-transition-name: main;
+    }
+
+    /* Tombol aksi turun ke baris berikutnya bila judul tersisa kurang dari 20rem (lihat x-page-header) */
+    .page-header {
+        @apply mb-6 flex flex-wrap items-end justify-between gap-4;
+    }
+
+    .page-title {
+        @apply text-2xl font-semibold tracking-tight text-fg;
+    }
+
+    .page-description {
+        @apply mt-1 max-w-3xl text-sm text-muted;
+    }
+
+    .breadcrumbs {
+        @apply mb-2 flex flex-wrap items-center gap-1.5 text-[13px] text-muted;
+    }
+
+    .breadcrumbs a {
+        @apply transition-colors hover:text-fg;
+    }
+
+    .breadcrumbs .icon {
+        @apply size-3.5 text-subtle;
+    }
+
+    /* ----------------------------------------------------------------------
+       Kartu
+       ---------------------------------------------------------------------- */
+    .card {
+        @apply rounded-xl border border-line bg-surface;
+        box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+        @apply flex items-start justify-between gap-4 border-b border-line px-5 py-4;
+    }
+
+    .card-header.borderless {
+        @apply border-b-0 pb-1;
+    }
+
+    .card-title {
+        @apply text-[15px] font-semibold tracking-tight text-fg;
+    }
+
+    .card-description {
+        @apply mt-0.5 text-[13px] text-muted;
+    }
+
+    .card-body {
+        @apply p-5;
+    }
+
+    .card-footer {
+        @apply flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3;
+    }
+
+    .card-link {
+        @apply inline-flex shrink-0 items-center gap-1 rounded-md text-[13px] font-medium text-primary-ink transition-colors hover:text-primary;
+    }
+
+    .card-link .icon {
+        @apply size-4 transition-transform;
+    }
+
+    .card-link:hover .icon {
+        @apply translate-x-0.5;
+    }
+
+    /* Kartu statistik (KPI) */
+    .stat {
+        @apply relative flex flex-col gap-3 p-5 transition-[box-shadow,border-color,transform] duration-200;
+    }
+
+    a.stat:hover {
+        @apply border-line-strong;
+        box-shadow: var(--shadow-raised);
+    }
+
+    .stat-head {
+        @apply flex items-center justify-between gap-3;
+    }
+
+    .stat-label {
+        @apply text-[13px] font-medium text-muted;
+    }
+
+    .stat-icon {
+        @apply grid size-8 place-items-center rounded-lg bg-surface-3 text-fg-2 ring-1 ring-line ring-inset;
+    }
+
+    .stat-icon .icon {
+        @apply size-4;
+    }
+
+    .stat-value {
+        @apply text-3xl leading-none font-semibold tracking-tight text-fg;
+    }
+
+    .stat-foot {
+        @apply flex items-center justify-between gap-2 text-xs text-muted;
+    }
+
+    .stat-go {
+        @apply size-4 text-subtle opacity-0 transition-[opacity,transform] duration-200;
+    }
+
+    a.stat:hover .stat-go {
+        @apply translate-x-0.5 opacity-100;
+    }
+
+    /* ----------------------------------------------------------------------
+       Tombol
+       ---------------------------------------------------------------------- */
+    .btn {
+        @apply inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-3.5 text-[13px] font-medium whitespace-nowrap text-fg shadow-xs transition-[background-color,border-color,color,box-shadow,translate] duration-150 select-none hover:bg-surface-2 active:translate-y-px disabled:pointer-events-none disabled:opacity-50;
+    }
+
+    .btn .icon {
+        @apply size-4 shrink-0;
+    }
+
+    .btn-primary {
+        @apply border-transparent bg-primary text-white hover:bg-primary-hover;
+        box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.16), 0 1px 2px oklch(0.3 0.15 264 / 0.25);
+    }
+
+    .btn-ghost {
+        @apply border-transparent bg-transparent text-fg-2 shadow-none hover:bg-surface-3 hover:text-fg;
+    }
+
+    .btn-soft {
+        @apply border-transparent bg-primary-soft text-primary-ink shadow-none hover:bg-brand-100 dark:hover:bg-brand-500/20;
+    }
+
+    .btn-danger {
+        @apply border-red-200 text-red-700 hover:border-red-300 hover:bg-red-50 dark:border-red-500/30 dark:text-red-300 dark:hover:bg-red-500/10;
+    }
+
+    .btn-success {
+        @apply border-transparent bg-emerald-600 text-white hover:bg-emerald-700;
+        box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.16), 0 1px 2px oklch(0.4 0.1 160 / 0.3);
+    }
+
+    .btn-sm {
+        @apply h-8 gap-1.5 px-2.5 text-xs;
+    }
+
+    .btn-lg {
+        @apply h-10 px-4 text-sm;
+    }
+
+    .btn-icon {
+        @apply size-9 px-0;
+    }
+
+    .btn-sm.btn-icon {
+        @apply size-8;
+    }
+
+    .icon-btn {
+        @apply relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg text-fg-2 transition-colors hover:bg-surface-3 hover:text-fg;
+    }
+
+    .icon-btn .icon {
+        @apply size-[18px];
+    }
+
+    .count-dot {
+        @apply absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[10px] leading-none font-semibold text-white ring-2 ring-canvas;
+    }
+
+    .link {
+        @apply font-medium text-primary-ink underline-offset-4 transition-colors hover:text-primary hover:underline;
+    }
+
+    /* ----------------------------------------------------------------------
+       Badge & status
+       ---------------------------------------------------------------------- */
+    .badge {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset;
+    }
+
+    .badge-dot::before {
+        content: '';
+        @apply size-1.5 shrink-0 rounded-full;
+        background: var(--dot, currentColor);
+    }
+
+    .badge-gray {
+        @apply bg-slate-100 text-slate-700 ring-slate-500/15 dark:bg-slate-400/10 dark:text-slate-300 dark:ring-slate-400/20;
+        --dot: var(--tone-gray);
+    }
+
+    .badge-blue {
+        @apply bg-blue-50 text-blue-700 ring-blue-600/15 dark:bg-blue-400/10 dark:text-blue-300 dark:ring-blue-400/25;
+        --dot: var(--tone-blue);
+    }
+
+    .badge-amber {
+        @apply bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-400/25;
+        --dot: var(--tone-amber);
+    }
+
+    .badge-teal {
+        @apply bg-teal-50 text-teal-800 ring-teal-600/20 dark:bg-teal-400/10 dark:text-teal-300 dark:ring-teal-400/25;
+        --dot: var(--tone-teal);
+    }
+
+    .badge-purple {
+        @apply bg-violet-50 text-violet-700 ring-violet-600/15 dark:bg-violet-400/10 dark:text-violet-300 dark:ring-violet-400/25;
+        --dot: var(--tone-purple);
+    }
+
+    .badge-red {
+        @apply bg-red-50 text-red-700 ring-red-600/15 dark:bg-red-400/10 dark:text-red-300 dark:ring-red-400/25;
+        --dot: var(--tone-red);
+    }
+
+    .badge-green {
+        @apply bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/25;
+        --dot: var(--tone-green);
+    }
+
+    .badge-outline {
+        @apply bg-surface text-fg-2 ring-line-strong;
+    }
+
+    /* Status akhir: Major / Minor */
+    .badge-major {
+        @apply bg-surface font-semibold tracking-wide text-red-700 ring-red-300 dark:text-red-300 dark:ring-red-500/40;
+    }
+
+    .badge-minor {
+        @apply bg-surface font-semibold tracking-wide text-emerald-700 ring-emerald-300 dark:text-emerald-300 dark:ring-emerald-500/40;
+    }
+
+    .swatch {
+        @apply inline-block size-2.5 shrink-0 rounded-[3px];
+    }
+
+    .tone-gray { --tone: var(--tone-gray); }
+    .tone-blue { --tone: var(--tone-blue); }
+    .tone-amber { --tone: var(--tone-amber); }
+    .tone-teal { --tone: var(--tone-teal); }
+    .tone-purple { --tone: var(--tone-purple); }
+    .tone-red { --tone: var(--tone-red); }
+    .tone-green { --tone: var(--tone-green); }
+
+    .bg-tone {
+        background-color: var(--tone);
+    }
+
+    /* Ikon berlatar warna status (daftar "Perlu Perhatian") */
+    .tone-chip {
+        @apply grid size-9 shrink-0 place-items-center rounded-lg;
+        color: color-mix(in oklab, var(--tone) 82%, var(--fg));
+        background: color-mix(in oklab, var(--tone) 12%, var(--surface));
+        box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 22%, transparent);
+    }
+
+    .tone-chip .icon {
+        @apply size-[18px];
+    }
+
+    /* Bar segmen tipis: satu keseluruhan dibagi per status (celah 2px = warna permukaan) */
+    .status-bar {
+        @apply flex h-2 w-full gap-0.5;
+    }
+
+    .status-bar > * {
+        @apply relative h-full min-w-1 transition-opacity duration-200;
+        background-color: var(--tone);
+    }
+
+    /* Area sentuh lebih besar dari tanda 8px-nya */
+    .status-bar > *::after {
+        content: '';
+        @apply absolute inset-x-0 -inset-y-2.5;
+    }
+
+    .status-bar > :first-child {
+        @apply rounded-s-full;
+    }
+
+    .status-bar > :last-child {
+        @apply rounded-e-full;
+    }
+
+    .status-bar:hover > *:not(:hover) {
+        opacity: 0.35;
+    }
+
+    .status-bar > :focus-visible {
+        outline-offset: 3px;
+    }
+
+    /* Meter: satu rasio terhadap batas (trek = langkah lebih muda dari ramp yang sama) */
+    .meter {
+        @apply h-1.5 w-full overflow-hidden rounded-full bg-brand-100 dark:bg-brand-500/15;
+    }
+
+    .meter > span {
+        @apply block h-full rounded-full bg-primary transition-[width] duration-700;
+    }
+
+    /* ----------------------------------------------------------------------
+       Tabel
+       ---------------------------------------------------------------------- */
+    /* relative: elemen absolut (mis. sr-only) di dalam tabel ikut tergulir, tidak melebarkan halaman */
+    .table-wrap {
+        @apply relative overflow-x-auto;
+        scrollbar-width: thin;
+    }
+
+    .table {
+        @apply w-full border-separate border-spacing-0 text-left text-[13px];
+    }
+
+    .table th {
+        @apply border-b border-line bg-surface-2 px-4 py-2.5 text-xs font-medium whitespace-nowrap text-muted;
+    }
+
+    .table td {
+        @apply border-b border-line px-4 py-3 align-middle text-fg-2;
+    }
+
+    .table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    .table tbody tr {
+        @apply transition-colors duration-100;
+    }
+
+    .table tbody tr:hover td {
+        @apply bg-surface-2;
+    }
+
+    .table th:first-child, .table td:first-child {
+        @apply pl-5;
+    }
+
+    .table th:last-child, .table td:last-child {
+        @apply pr-5;
+    }
+
+    .table .is-empty:hover td, .table .is-empty td {
+        @apply bg-transparent;
+    }
+
+    .doc-number {
+        @apply font-mono text-[12.5px] font-medium whitespace-nowrap text-fg;
+    }
+
+    a.doc-number {
+        @apply text-primary-ink transition-colors hover:text-primary hover:underline hover:underline-offset-4;
+    }
+
+    .toolbar {
+        @apply flex flex-wrap items-center gap-2 border-b border-line p-3;
+    }
+
+    .toolbar select {
+        @apply w-auto min-w-44;
+    }
+
+    .input-icon {
+        @apply relative;
+    }
+
+    .input-icon > .icon {
+        @apply pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle;
+    }
+
+    .input-icon > input {
+        @apply pl-9;
+    }
+
+    /* ----------------------------------------------------------------------
+       Menu (Popover API + CSS Anchor Positioning, fallback JS)
+       ---------------------------------------------------------------------- */
+    .menu {
+        @apply m-0 min-w-56 rounded-xl border border-line bg-surface p-1.5 text-sm text-fg;
+        inset: auto;
+        position-area: block-end span-inline-start;
+        position-try-fallbacks: flip-block;
+        margin-block: 6px;
+        box-shadow: var(--shadow-pop);
+        opacity: 0;
+        translate: 0 -4px;
+        scale: 0.98;
+        transform-origin: top right;
+        transition: opacity 140ms ease, translate 160ms var(--ease-snappy), scale 160ms var(--ease-snappy), display 160ms allow-discrete, overlay 160ms allow-discrete;
+    }
+
+    .menu:popover-open {
+        opacity: 1;
+        translate: 0 0;
+        scale: 1;
+    }
+
+    @starting-style {
+        .menu:popover-open {
+            opacity: 0;
+            translate: 0 -4px;
+            scale: 0.98;
+        }
+    }
+
+    /* Menu yang membuka ke atas (menu pengguna di kaki sidebar) */
+    .menu[data-placement='top-start'] {
+        position-area: block-start span-inline-end;
+        position-try-fallbacks: flip-inline;
+        transform-origin: bottom left;
+        translate: 0 4px;
+    }
+
+    .menu[data-placement='top-start']:popover-open {
+        translate: 0 0;
+    }
+
+    @starting-style {
+        .menu[data-placement='top-start']:popover-open {
+            translate: 0 4px;
+        }
+    }
+
+    /* Menu yang membuka ke bawah, rata kiri dengan pemicunya */
+    .menu[data-placement='bottom-start'] {
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-block;
+        transform-origin: top left;
+    }
+
+    .menu-item {
+        @apply flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] text-fg-2 transition-colors hover:bg-surface-3 hover:text-fg;
+    }
+
+    .menu-item .icon {
+        @apply size-4 text-subtle;
+    }
+
+    .menu-item:hover .icon {
+        @apply text-fg-2;
+    }
+
+    .menu-item.danger {
+        @apply text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10;
+    }
+
+    .menu-item.danger .icon {
+        @apply text-current;
+    }
+
+    .menu-sep {
+        @apply -mx-1.5 my-1.5 h-px bg-line;
+    }
+
+    .menu-label {
+        @apply px-2.5 pt-1.5 pb-1 text-xs font-medium text-muted;
+    }
+
+    /* Pilihan tema di menu pengguna */
+    .theme-switch {
+        @apply grid grid-cols-3 gap-1 rounded-lg bg-surface-3 p-1;
+    }
+
+    .theme-switch button {
+        @apply flex cursor-pointer flex-col items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-medium text-muted transition-colors hover:text-fg;
+    }
+
+    .theme-switch button .icon {
+        @apply size-4;
+    }
+
+    .theme-switch button[aria-pressed='true'] {
+        @apply bg-surface text-fg shadow-xs ring-1 ring-line;
+    }
+
+    .avatar {
+        @apply grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold text-white select-none;
+        background: linear-gradient(140deg, var(--color-brand-400), var(--color-brand-700));
+        box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.18);
+    }
+
+    .avatar-sm {
+        @apply size-7 text-[11px];
+    }
+
+    .avatar-muted {
+        @apply bg-none bg-surface-3 text-fg-2;
+        box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    /* ----------------------------------------------------------------------
+       Formulir
+       ---------------------------------------------------------------------- */
+    .label {
+        @apply mb-1.5 block text-[13px] font-medium text-fg;
+    }
+
+    .req {
+        @apply text-red-500;
+    }
+
+    .hint {
+        @apply mt-1.5 text-xs text-muted;
+    }
+
+    .field-error {
+        @apply mt-1.5 text-xs font-medium text-red-600 dark:text-red-400;
+    }
+
+    .locked {
+        @apply flex min-h-9 items-center gap-2.5 rounded-lg border border-dashed border-line-strong bg-surface-2 px-3 py-2 text-sm font-medium text-fg;
+    }
+
+    .locked .icon {
+        @apply size-4 text-subtle;
+    }
+
+    .check {
+        @apply inline-flex cursor-pointer items-center gap-2 text-[13px] text-fg-2;
+    }
+
+    .choice {
+        @apply flex cursor-pointer items-center gap-2.5 rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 text-[13px] font-medium text-fg-2 transition-colors hover:bg-surface-2;
+    }
+
+    .choice:has(input:checked) {
+        @apply border-primary bg-primary-soft text-primary-ink;
+        box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .choice:has(input:focus-visible) {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+
+    .panel-check {
+        @apply grid grid-cols-5 gap-1.5 sm:grid-cols-9;
+    }
+
+    .panel-check label {
+        @apply flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-surface py-2 text-[13px] font-medium text-fg-2 transition-colors hover:bg-surface-2;
+    }
+
+    .panel-check label:has(input:checked) {
+        @apply border-primary bg-primary-soft text-primary-ink;
+    }
+
+    .panel-check input {
+        @apply sr-only;
+    }
+
+    /* Kontrol segmen Yes / No / N/A */
+    .segmented {
+        @apply inline-flex rounded-lg bg-surface-3 p-0.5 ring-1 ring-line ring-inset;
+    }
+
+    .segmented label {
+        @apply cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold text-muted transition-colors select-none hover:text-fg;
+    }
+
+    .segmented input {
+        @apply sr-only;
+    }
+
+    .segmented label:has(input:checked) {
+        @apply bg-primary text-white shadow-xs;
+    }
+
+    .segmented label.yes:has(input:checked) {
+        @apply bg-red-600 text-white;
+    }
+
+    .segmented label:has(input:focus-visible) {
+        outline: 2px solid var(--primary);
+        outline-offset: 1px;
+    }
+
+    /* ----------------------------------------------------------------------
+       Umpan balik: alert, toast, dialog, tooltip, empty state
+       ---------------------------------------------------------------------- */
+    .alert {
+        @apply mb-6 flex gap-3 rounded-xl border px-4 py-3 text-[13px] leading-relaxed;
+    }
+
+    .alert > .icon {
+        @apply mt-0.5 size-[18px] shrink-0;
+    }
+
+    .alert ul {
+        @apply mt-1 list-disc pl-4;
+    }
+
+    .alert-success {
+        @apply border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-200;
+    }
+
+    .alert-error {
+        @apply border-red-200 bg-red-50 text-red-900 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-200;
+    }
+
+    .alert-warning {
+        @apply border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-200;
+    }
+
+    .alert-info {
+        @apply border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-500/25 dark:bg-blue-500/10 dark:text-blue-200;
+    }
+
+    .toast-region {
+        @apply pointer-events-none fixed top-4 right-4 z-[70] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2;
+    }
+
+    .toast {
+        @apply pointer-events-auto relative flex items-start gap-3 overflow-hidden rounded-xl border border-line bg-surface py-3 pr-2 pl-3.5 text-[13px] text-fg;
+        box-shadow: var(--shadow-pop);
+        animation: toast-in 380ms var(--ease-snappy);
+    }
+
+    .toast > .icon {
+        @apply mt-0.5 size-[18px] shrink-0;
+    }
+
+    .toast-success > .icon {
+        @apply text-emerald-600 dark:text-emerald-400;
+    }
+
+    .toast-error > .icon {
+        @apply text-red-600 dark:text-red-400;
+    }
+
+    .toast-progress {
+        @apply absolute inset-x-0 bottom-0 h-0.5 origin-left bg-primary/40;
+        animation: toast-progress linear forwards;
+        animation-duration: var(--toast-duration, 6s);
+    }
+
+    .toast:hover .toast-progress {
+        animation-play-state: paused;
+    }
+
+    .toast[data-leaving] {
+        animation: toast-out 220ms ease-in forwards;
+    }
+
+    @keyframes toast-in {
+        from { opacity: 0; translate: 0 -8px; scale: 0.97; }
+    }
+
+    @keyframes toast-out {
+        to { opacity: 0; translate: 16px 0; }
+    }
+
+    @keyframes toast-progress {
+        from { scale: 1 1; }
+        to { scale: 0 1; }
+    }
+
+    .dialog {
+        @apply m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-0 text-fg;
+        box-shadow: var(--shadow-pop);
+        opacity: 0;
+        scale: 0.96;
+        transition: opacity 160ms ease, scale 200ms var(--ease-snappy), display 200ms allow-discrete, overlay 200ms allow-discrete;
+    }
+
+    .dialog[open] {
+        opacity: 1;
+        scale: 1;
+    }
+
+    @starting-style {
+        .dialog[open] {
+            opacity: 0;
+            scale: 0.96;
+        }
+    }
+
+    .dialog::backdrop {
+        background: oklch(0.15 0.02 264 / 0.45);
+        backdrop-filter: blur(3px);
+        opacity: 0;
+        transition: opacity 200ms, display 200ms allow-discrete, overlay 200ms allow-discrete;
+    }
+
+    .dialog[open]::backdrop {
+        opacity: 1;
+    }
+
+    @starting-style {
+        .dialog[open]::backdrop {
+            opacity: 0;
+        }
+    }
+
+    .tooltip {
+        @apply pointer-events-none fixed z-[80] max-w-xs rounded-md bg-slate-900 px-2 py-1 text-xs font-medium text-white shadow-lg dark:bg-slate-100 dark:text-slate-900;
+        opacity: 0;
+        transition: opacity 120ms ease;
+    }
+
+    .tooltip[data-show] {
+        opacity: 1;
+    }
+
+    .empty {
+        @apply flex flex-col items-center justify-center px-6 py-12 text-center;
+    }
+
+    .empty-icon {
+        @apply mb-3 grid size-11 place-items-center rounded-xl bg-surface-3 text-subtle ring-1 ring-line ring-inset;
+    }
+
+    .empty-icon .icon {
+        @apply size-5;
+    }
+
+    .empty-title {
+        @apply text-sm font-semibold text-fg;
+    }
+
+    .empty-text {
+        @apply mt-1 max-w-sm text-[13px] text-muted;
+    }
+
+    /* Pagination */
+    .pager {
+        @apply flex items-center gap-1;
+    }
+
+    .pager .pg {
+        @apply inline-grid h-8 min-w-8 place-items-center rounded-lg px-2.5 text-xs font-medium text-fg-2 transition-colors hover:bg-surface-3;
+    }
+
+    .pager .pg.on {
+        @apply bg-primary text-white hover:bg-primary;
+    }
+
+    .pager .pg.off {
+        @apply pointer-events-none text-subtle;
+    }
+
+    /* Daftar & linimasa */
+    .list-row {
+        @apply flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-surface-2;
+    }
+
+    .timeline {
+        @apply relative flex flex-col;
+    }
+
+    .timeline-item {
+        @apply relative flex gap-3 pb-4 last:pb-0;
+    }
+
+    .timeline-item:not(:last-child)::before {
+        content: '';
+        @apply absolute top-8 bottom-1 left-3.5 w-px bg-line;
+    }
+
+    /* Daftar deskripsi */
+    .dl-grid {
+        @apply grid gap-x-6 gap-y-4 sm:grid-cols-2;
+    }
+
+    .dl-grid dt, .meta-grid dt {
+        @apply text-xs font-medium text-muted;
+    }
+
+    .dl-grid dd, .meta-grid dd {
+        @apply mt-1 text-[13.5px] font-medium break-words text-fg;
+    }
+
+    .meta-grid {
+        @apply grid grid-cols-2 gap-x-6 gap-y-4 p-5 md:grid-cols-3 xl:grid-cols-4;
+    }
+
+    .chip {
+        @apply inline-flex items-center gap-1.5 rounded-md bg-surface-3 px-2 py-1 text-xs font-medium text-fg-2 ring-1 ring-line ring-inset;
+    }
+
+    /* ----------------------------------------------------------------------
+       Halaman pengisian form
+       ---------------------------------------------------------------------- */
+    .section-title {
+        @apply mt-8 mb-3 flex items-center gap-3 text-[13px] font-semibold tracking-wide text-fg uppercase first:mt-0;
+    }
+
+    .section-title::after {
+        content: '';
+        @apply h-px flex-1 bg-line;
+    }
+
+    .crit-card {
+        @apply mb-4 overflow-hidden rounded-xl border border-line bg-surface;
+        container-type: inline-size;
+        box-shadow: var(--shadow-card);
+    }
+
+    .crit-head {
+        @apply flex items-start gap-3 border-b border-line bg-surface-2 px-5 py-3.5;
+    }
+
+    .crit-num {
+        @apply grid h-7 min-w-7 shrink-0 place-items-center rounded-md bg-primary-soft px-1.5 font-mono text-xs font-semibold text-primary-ink;
+    }
+
+    .crit-desc {
+        @apply border-b border-line px-5 py-3 text-[13px] leading-relaxed text-fg-2;
+    }
+
+    .q-row {
+        display: grid;
+        grid-template-columns: 2.25rem minmax(0, 1fr) auto minmax(15rem, 1fr);
+        gap: 0.625rem 1rem;
+        align-items: start;
+        @apply border-b border-line px-5 py-3.5 transition-colors last:border-b-0;
+    }
+
+    .q-row.lv1 {
+        @apply pl-12;
+    }
+
+    .q-row.q-heading {
+        display: block;
+        @apply bg-surface-2 py-2.5 text-[13px] font-semibold text-fg-2;
+    }
+
+    .q-row.is-missing {
+        background: color-mix(in oklab, var(--color-red-500) 6%, var(--surface));
+        box-shadow: inset 3px 0 0 var(--color-red-500);
+    }
+
+    .q-row.is-locked {
+        @apply opacity-55;
+    }
+
+    .q-num {
+        @apply grid h-6 min-w-6 place-items-center rounded-md bg-surface-3 px-1 font-mono text-[11px] font-semibold text-fg-2 ring-1 ring-line ring-inset;
+    }
+
+    .q-text {
+        @apply pt-0.5 text-[13.5px] leading-relaxed text-fg;
+    }
+
+    .q-meta {
+        @apply mt-1 flex flex-wrap items-center gap-2 text-xs text-muted;
+    }
+
+    .q-row textarea {
+        min-height: 2.25rem;
+    }
+
+    .readonly-box {
+        @apply rounded-lg border border-dashed border-line-strong bg-surface-2 px-3 py-2 text-[13px] text-fg-2;
+    }
+
+    @container (max-width: 46rem) {
+        .q-row {
+            grid-template-columns: 2.25rem minmax(0, 1fr);
+        }
+
+        .q-row > :nth-child(n + 3) {
+            grid-column: 2;
+        }
+    }
+
+    .action-bar {
+        @apply sticky bottom-4 z-20 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3;
+        background: color-mix(in oklab, var(--surface) 88%, transparent);
+        backdrop-filter: blur(12px) saturate(1.4);
+        box-shadow: var(--shadow-pop);
+    }
+
+    /* ----------------------------------------------------------------------
+       Penugasan: personel sign-off
+       ---------------------------------------------------------------------- */
+    .signoff {
+        @apply flex flex-col gap-3 rounded-xl border border-line bg-surface-2 p-4;
+    }
+
+    .person {
+        @apply flex items-center justify-between gap-2 rounded-lg bg-surface px-3 py-2 text-[13px] font-medium text-fg ring-1 ring-line ring-inset;
+    }
+
+    .person .rm {
+        @apply grid size-6 cursor-pointer place-items-center rounded-md text-subtle transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10;
+    }
+
+    .person-empty {
+        @apply rounded-lg border border-dashed border-line-strong px-3 py-2.5 text-center text-xs text-muted;
+    }
+
+    /* ----------------------------------------------------------------------
+       Halaman login
+       ---------------------------------------------------------------------- */
+    .auth-hero {
+        @apply relative hidden overflow-hidden text-white lg:flex lg:flex-col;
+        background:
+            radial-gradient(60rem 40rem at 110% -10%, oklch(0.62 0.2 255 / 0.55), transparent 60%),
+            radial-gradient(40rem 30rem at -10% 110%, oklch(0.55 0.16 220 / 0.45), transparent 60%),
+            linear-gradient(160deg, oklch(0.27 0.09 264), oklch(0.18 0.05 266));
+    }
+
+    .auth-hero::before {
+        content: '';
+        @apply absolute inset-0 opacity-[0.16];
+        background-image:
+            linear-gradient(oklch(1 0 0 / 0.5) 1px, transparent 1px),
+            linear-gradient(90deg, oklch(1 0 0 / 0.5) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(ellipse at 30% 40%, black, transparent 75%);
+    }
+
+    .role-switch {
+        @apply grid grid-cols-2 gap-1 rounded-xl bg-surface-3 p-1 ring-1 ring-line ring-inset;
+    }
+
+    .role-switch label {
+        @apply flex cursor-pointer items-center justify-center gap-2 rounded-lg py-2 text-[13px] font-medium text-muted transition-colors hover:text-fg;
+    }
+
+    .role-switch input {
+        @apply sr-only;
+    }
+
+    .role-switch label:has(input:checked) {
+        @apply bg-surface text-primary-ink shadow-xs ring-1 ring-line;
+    }
+
+    .role-switch label:has(input:focus-visible) {
+        outline: 2px solid var(--primary);
+        outline-offset: 1px;
+    }
+}
+
+@layer utilities {
+    .icon {
+        @apply shrink-0;
+    }
+}
+
+@media print {
+    .sidebar, .topbar, .toast-region, .action-bar {
+        display: none !important;
+    }
+
+    .app-shell {
+        display: block;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Tambahan alur Excel "Role_and_CoC_Workflow_v.1": status Menunggu Verifikasi
+   (indigo) dan Ditutup (sky). Ditambahkan di akhir tanpa mengubah aturan di
+   atas. Langkah warnanya lolos uji buta warna (protan/deutan) dan penglihatan
+   normal terhadap status di dekatnya pada bar Alur Dokumen, termasuk saat
+   segmen di antaranya kosong, di mode terang maupun gelap.
+   -------------------------------------------------------------------------- */
+@layer base {
+    :root {
+        --tone-indigo: var(--color-indigo-700);
+        --tone-sky: var(--color-sky-700);
+    }
+
+    :root.dark {
+        --tone-indigo: var(--color-indigo-600);
+    }
+}
+
+@layer components {
+    .badge-indigo {
+        @apply bg-indigo-50 text-indigo-700 ring-indigo-600/15 dark:bg-indigo-400/10 dark:text-indigo-300 dark:ring-indigo-400/25;
+        --dot: var(--tone-indigo);
+    }
+
+    .badge-sky {
+        @apply bg-sky-50 text-sky-800 ring-sky-600/20 dark:bg-sky-400/10 dark:text-sky-300 dark:ring-sky-400/25;
+        --dot: var(--tone-sky);
+    }
+
+    .tone-indigo { --tone: var(--tone-indigo); }
+    .tone-sky { --tone: var(--tone-sky); }
+}
