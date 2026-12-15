@@ -8,6 +8,8 @@ use App\Models\Panel;
 use App\Models\Setting;
 use App\Models\Template;
 use App\Models\User;
+use App\Services\WorkflowService;
+use App\Support\DummySignature;
 use App\Support\Status;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -629,6 +631,123 @@ class CocWorkflowTest extends TestCase
         $this->assertSame(Status::DISETUJUI, $major->process_status);
         $this->assertNotNull($minor->archive);
         $this->assertNotNull($major->archive);
+    }
+
+    /**
+     * Isi bagian APPROVAL PDF: NIK personel sign-off dan waktu tanda tangannya (null = belum ditandatangani).
+     *
+     * @return array<string, list<array{0: string, 1: string|null}>>
+     */
+    private function signatures(CocDocument $d): array
+    {
+        return array_map(
+            fn (array $rows) => array_map(fn (array $row) => [$row['user']->nik, $row['signed_at']?->toDateTimeString()], $rows),
+            app(WorkflowService::class)->signoffSheet($d->fresh()),
+        );
+    }
+
+    /** Form 248 Major milik STF001 dengan Verified By CVE003 dan Approved By AWO003: dikirim 15 Des 09.00, diverifikasi 16 Des 10.30 */
+    private function majorVerifiedByCve(): CocDocument
+    {
+        $staff = $this->u('STF001');
+        $major = $this->newMajor($staff);
+        $this->assignSignoff($major, $staff);
+        $this->answerAll($major, $staff, ['D1.a']);
+        $this->travelTo('2026-12-15 09:00:00');
+        $this->actingAs($staff)->post("/dokumen/{$major->id}/kirim");
+        $this->actingAs($staff)->post("/dokumen/{$major->id}/ajukan");
+        $this->travelTo('2026-12-16 10:30:00');
+        $this->actingAs($this->u('CVE003'))->post("/persetujuan/{$major->id}", ['action' => 'approve'])->assertRedirect('/persetujuan');
+
+        return $major->fresh();
+    }
+
+    public function test_pdf_signs_prepared_by_at_submission_and_verifier_at_verification_while_approver_stays_unsigned(): void
+    {
+        $major = $this->majorVerifiedByCve();
+
+        $signed = $this->signatures($major);
+
+        $this->assertSame([
+            'prepared' => [['STF001', '2026-12-15 09:00:00']],
+            'verified' => [['CVE003', '2026-12-16 10:30:00']],
+            'approved' => [['AWO003', null]],
+        ], $signed);
+    }
+
+    public function test_pdf_prints_signature_images_only_for_signed_personnel(): void
+    {
+        $major = $this->majorVerifiedByCve();
+
+        $html = view('pdf.document', [
+            'doc' => $major, 'questions' => collect(), 'answers' => collect(),
+            'signoffs' => app(WorkflowService::class)->signoffSheet($major),
+        ])->render();
+
+        $this->assertStringContainsString(DummySignature::dataUri($this->u('STF001')), $html);
+        $this->assertStringContainsString(DummySignature::dataUri($this->u('CVE003')), $html);
+        $this->assertStringNotContainsString(DummySignature::dataUri($this->u('AWO003')), $html);
+    }
+
+    public function test_pdf_drops_signatures_of_rejected_round_and_signs_prepared_by_again_on_resubmission(): void
+    {
+        $staff = $this->u('STF001');
+        $major = $this->newMajor($staff);
+        $this->actingAs($staff)->put("/penugasan/{$major->id}", ['panels' => [
+            Panel::where('number', 3)->value('id') => [$this->u('CVE003')->id, $this->u('AWO003')->id],
+            Panel::where('number', 7)->value('id') => [$this->u('CVE007')->id],
+        ]])->assertSessionHasNoErrors();
+        $this->answerAll($major, $staff, ['D1.a']);
+        $this->actingAs($staff)->post("/dokumen/{$major->id}/kirim");
+        $this->actingAs($staff)->post("/dokumen/{$major->id}/ajukan");
+        $this->actingAs($this->u('CVE003'))->post("/persetujuan/{$major->id}", ['action' => 'approve']);
+        $this->actingAs($this->u('CVE007'))->post("/persetujuan/{$major->id}", ['action' => 'reject', 'comment' => 'Lengkapi justifikasi']);
+        $returned = $this->signatures($major);
+        $this->travelTo('2026-12-17 08:00:00');
+
+        $this->actingAs($staff)->post("/dokumen/{$major->id}/kirim")->assertSessionHasNoErrors();
+
+        $this->assertSame([
+            'prepared' => [['STF001', null]],
+            'verified' => [['CVE003', null], ['CVE007', null]],
+            'approved' => [['AWO003', null]],
+        ], $returned);
+        $this->assertSame([
+            'prepared' => [['STF001', '2026-12-17 08:00:00']],
+            'verified' => [['CVE003', null], ['CVE007', null]],
+            'approved' => [['AWO003', null]],
+        ], $this->signatures($major));
+    }
+
+    public function test_form_248_pdf_carries_signatures_given_on_its_form_241(): void
+    {
+        $staff = $this->u('STF001');
+        $this->travelTo('2026-12-15 09:00:00');
+        [$major, $minor] = $this->minorChain($staff);
+        $this->answerAll($minor, $staff);
+        $this->actingAs($staff)->post("/dokumen/{$minor->id}/kirim");
+        $this->actingAs($staff)->post("/dokumen/{$minor->id}/ajukan");
+        $this->travelTo('2026-12-18 13:00:00');
+        $this->actingAs($this->u('CVE003'))->post("/persetujuan/{$minor->id}", ['action' => 'approve']);
+        $this->travelTo('2026-12-19 14:00:00');
+
+        $this->actingAs($this->u('AWO003'))->post("/persetujuan/{$minor->id}", ['action' => 'approve'])->assertRedirect('/persetujuan');
+
+        $this->assertSame([
+            'prepared' => [['STF001', '2026-12-15 09:00:00']],
+            'verified' => [['CVE003', '2026-12-18 13:00:00']],
+            'approved' => [['AWO003', '2026-12-19 14:00:00']],
+        ], $this->signatures($major));
+    }
+
+    public function test_user_edit_page_previews_that_users_dummy_signature(): void
+    {
+        $cve = $this->u('CVE003');
+
+        $response = $this->actingAs($this->u('SPV001'))->get("/pengguna/{$cve->id}/edit");
+
+        $response->assertOk();
+        $response->assertSee(DummySignature::dataUri($cve), false);
     }
 
     public function test_only_admin_can_reclassify_form_248_that_already_created_form_241(): void

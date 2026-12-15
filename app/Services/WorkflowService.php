@@ -455,9 +455,36 @@ class WorkflowService
         $doc->load(['template.sections', 'creator', 'parent', 'minorForm.approvals', 'personnel.user', 'answers', 'approvals']);
         $questions = $doc->questionsForForm()->groupBy(fn ($q) => $q->criterion->section_id)->map(fn ($g) => $g->groupBy('criterion_id'));
         $answers = $doc->answers->keyBy('question_id');
-        // Kolom aksi Verified By / Approved By memakai riwayat persetujuan rangkaian (Form 241 pada rangkaian Minor)
-        $approvals = $doc->approvalDocument()->approvals;
+        $signoffs = $this->signoffSheet($doc);
 
-        return Pdf::loadView('pdf.document', compact('doc', 'questions', 'answers', 'approvals'))->setPaper('a4');
+        return Pdf::loadView('pdf.document', compact('doc', 'questions', 'answers', 'signoffs'))->setPaper('a4');
+    }
+
+    /**
+     * Isi bagian APPROVAL pada PDF: personel sign-off per kelompok (Prepared/Verified/Approved By) beserta waktu
+     * tanda tangannya. Tanda tangan baru ada setelah tindakannya tercatat di sistem: Prepared By saat form dikirim
+     * (dan tidak sedang dikembalikan untuk revisi), Verified By dan Approved By saat memverifikasi/menyetujui pada
+     * putaran persetujuan terakhir yang tidak ditolak. Rangkaian Minor memakai riwayat persetujuan Form 241.
+     *
+     * @return array<string, list<array{user: User|null, signed_at: Carbon|null}>>
+     */
+    public function signoffSheet(CocDocument $doc): array
+    {
+        $doc->loadMissing('personnel.user');
+        $approvals = $doc->approvalDocument()->approvals;
+        $lastRound = $approvals->where('round', $approvals->max('round'));
+        $roundStands = $lastRound->doesntContain('action', 'reject');
+        $preparedAt = $doc->isEditable() ? null : $doc->submitted_at;
+
+        return collect(PersonnelAssignment::KINDS)->map(fn (string $label, string $kind) => $doc->personnel
+            ->where('kind', $kind)->sortBy('id')
+            ->map(fn (PersonnelAssignment $person) => [
+                'user' => $person->user,
+                'signed_at' => match (true) {
+                    $kind === 'prepared' => $preparedAt,
+                    $roundStands => $lastRound->where('kind', $kind)->where('user_id', $person->user_id)->firstWhere('action', 'approve')?->acted_at,
+                    default => null,
+                },
+            ])->values()->all())->all();
     }
 }

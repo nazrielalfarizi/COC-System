@@ -44,6 +44,13 @@
                     <input type="email" id="email" name="email" value="{{ old('email', $user->email) }}" required>
                     @error('email')<p class="field-error">{{ $message }}</p>@enderror
                 </div>
+                @if ($user->exists)
+                    <div class="sm:col-span-2">
+                        <p class="label">Tanda tangan (dummy)</p>
+                        <img src="{{ \App\Support\DummySignature::dataUri($user) }}" alt="Tanda tangan dummy {{ $user->name }}" width="{{ \App\Support\DummySignature::WIDTH * 1.4 }}" height="{{ \App\Support\DummySignature::HEIGHT * 1.4 }}" class="rounded-lg border border-line bg-white">
+                        <p class="hint">Dibuat otomatis dari nama dan NIK. Dicetak di kolom Signature PDF setelah pengguna ini mengirim form, memverifikasi, atau menyetujui dokumen.</p>
+                    </div>
+                @endif
             </div>
         </fieldset>
 
